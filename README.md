@@ -1,4 +1,4 @@
-# Storage API PHP Client Branch Wrapper [![Build Status](https://dev.azure.com/keboola-dev/storage-api-php-client-branch-wrapper/_apis/build/status/keboola.storage-api-php-client-branch-wrapper?branchName=main)](https://dev.azure.com/keboola-dev/storage-api-php-client-branch-wrapper/_build/latest?definitionId=52&branchName=main)
+# Storage API PHP Client Branch Wrapper [![CI](https://github.com/keboola/storage-api-php-client-branch-wrapper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/keboola/storage-api-php-client-branch-wrapper/actions/workflows/ci.yml)
 
 This is a wrapper for encapsulating Client and BranchAwareClient of [Storage API PHP Client](https://github.com/keboola/storage-api-php-client).
 
