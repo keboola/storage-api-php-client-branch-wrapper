@@ -262,6 +262,65 @@ class StorageApiTokenTest extends TestCase
         self::assertNull($token->getOrganizationId());
     }
 
+    /**
+     * @return iterable<string, array{array<string, mixed>, bool, bool, ?string}>
+     */
+    public static function customRoleTokenPayloadProvider(): iterable
+    {
+        $owner = ['id' => '456', 'name' => 'my project', 'features' => []];
+
+        yield 'master token' => [
+            [
+                'id' => '1',
+                'isCustomRoleToken' => false,
+                'owner' => $owner,
+                'admin' => ['id' => '246', 'role' => 'admin'],
+            ],
+            false,
+            true,
+            'admin',
+        ];
+        yield 'limited token' => [
+            ['id' => '2', 'isCustomRoleToken' => false, 'canManageBuckets' => true, 'owner' => $owner],
+            false,
+            false,
+            null,
+        ];
+        yield 'token of a custom role' => [
+            ['id' => '3', 'isCustomRoleToken' => true, 'canManageBuckets' => true, 'owner' => $owner],
+            true,
+            false,
+            null,
+        ];
+        yield 'payload without the field' => [
+            ['id' => '4', 'owner' => $owner],
+            false,
+            false,
+            null,
+        ];
+        yield 'non-boolean value is not a mark' => [
+            ['id' => '5', 'isCustomRoleToken' => 'true', 'owner' => $owner],
+            false,
+            false,
+            null,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @dataProvider customRoleTokenPayloadProvider
+     */
+    public function testCustomRoleTokenMark(array $payload, bool $isMarked, bool $isAdmin, ?string $role): void
+    {
+        $token = new StorageApiToken($payload, 'tokenValue', AuthType::STORAGE_TOKEN);
+
+        self::assertSame($isMarked, $token->isCustomRoleToken());
+        self::assertSame($isAdmin, $token->isAdminToken());
+        self::assertSame($role, $token->getRole());
+        self::assertSame($role === null ? [] : [$role], $token->getRoles());
+        self::assertNotContains('isCustomRoleToken', $token->getPermissions());
+    }
+
     public function testExplicitBearerTokenType(): void
     {
         $token = new StorageApiToken(['id' => '1'], 'oauth-value', AuthType::BEARER);

@@ -131,6 +131,17 @@ class StorageApiToken
         );
     }
 
+    /**
+     * Whether the token belongs to an identity that acts through custom roles only: the token of a
+     * custom-only member's roles or the minted token of a custom-role service account. Connection
+     * reports it as a boolean in token verify and token detail; a payload without the field
+     * (an older Connection) is not marked.
+     */
+    public function isCustomRoleToken(): bool
+    {
+        return ($this->tokenInfo['isCustomRoleToken'] ?? false) === true;
+    }
+
     public function isAdminToken(): bool
     {
         return !empty($this->tokenInfo['admin']);
