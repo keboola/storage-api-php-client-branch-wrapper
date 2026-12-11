@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -49,12 +49,12 @@ jobs:
   tests:
     name: tests and infection
     runs-on: ubuntu-latest
-    env:
-      TEST_STORAGE_API_URL: ${{ secrets.TEST_STORAGE_API_URL }}
-      TEST_STORAGE_API_TOKEN: ${{ secrets.TEST_STORAGE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - name: Build image
         run: docker compose build dev
       - name: Tests and mutation testing
+        env:
+          TEST_STORAGE_API_URL: ${{ secrets.TEST_STORAGE_API_URL }}
+          TEST_STORAGE_API_TOKEN: ${{ secrets.TEST_STORAGE_API_TOKEN }}
         run: docker compose run --rm dev bash -c 'composer install && composer tests && composer infection'
