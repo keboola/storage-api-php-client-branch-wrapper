@@ -32,7 +32,7 @@
         "symfony/validator": "^7.1|^8.0"
     },
     "require-dev": {
-        "infection/infection": "^0.27",
+        "infection/infection": "^0.31",
         "keboola/coding-standard": ">=13.0",
         "phpstan/phpstan": "^1.5",
         "phpstan/phpstan-phpunit": "^1.1",
@@ -45,7 +45,7 @@
         "phpcbf": "phpcbf --extensions=php src tests",
         "phpstan": "phpstan analyse --no-progress -c phpstan.neon.dist",
         "tests": "phpunit --coverage-clover /tmp/build-logs/clover.xml --coverage-xml=/tmp/build-logs/coverage-xml --log-junit=/tmp/build-logs/phpunit.junit.xml",
-        "infection": "infection --threads=4 --min-covered-msi=90 --coverage=/tmp/build-logs --only-covered",
+        "infection": "infection --threads=4 --min-covered-msi=90 --coverage=/tmp/build-logs",
         "ci": [
             "@composer validate --no-check-all --strict",
             "@phpcs",
