@@ -317,4 +317,30 @@ class ClientOptionsTest extends TestCase
         $clientOptions1->addValuesFrom($clientOptions2);
         self::assertSame(456, $clientOptions1->getProjectId());
     }
+
+    public function testSetProjectIdRejectsNonPositiveValues(): void
+    {
+        $clientOptions = new ClientOptions();
+
+        foreach ([0, -1] as $invalidProjectId) {
+            try {
+                $clientOptions->setProjectId($invalidProjectId);
+                self::fail('Expected InvalidArgumentException for projectId ' . $invalidProjectId);
+            } catch (InvalidArgumentException $e) {
+                self::assertSame('projectId must be a positive integer.', $e->getMessage());
+            }
+        }
+    }
+
+    public function testConstructorRejectsNonPositiveProjectId(): void
+    {
+        foreach ([0, -1] as $invalidProjectId) {
+            try {
+                new ClientOptions(projectId: $invalidProjectId);
+                self::fail('Expected InvalidArgumentException for projectId ' . $invalidProjectId);
+            } catch (InvalidArgumentException $e) {
+                self::assertSame('projectId must be a positive integer.', $e->getMessage());
+            }
+        }
+    }
 }
