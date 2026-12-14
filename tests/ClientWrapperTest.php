@@ -501,4 +501,34 @@ class ClientWrapperTest extends TestCase
             $clientWrapper->getToken()->getTokenValue(),
         );
     }
+
+    public function testProjectIdIsForwardedToConstructOptions(): void
+    {
+        $clientWrapper = new ClientWrapper(new ClientOptions(
+            url: 'http://dummy',
+            token: 'kbc_at_bearer',
+            authType: AuthType::BEARER,
+            projectId: 123,
+        ));
+
+        self::assertSame(123, $clientWrapper->getClientOptionsReadOnly()->getProjectId());
+        $constructOptions = $clientWrapper->getClientOptionsReadOnly()->getClientConstructOptions();
+        self::assertSame(123, $constructOptions['projectId']);
+
+        // the basic client is built from these construct options, no network call involved
+        self::assertInstanceOf(Client::class, $clientWrapper->getBasicClient());
+    }
+
+    public function testProjectIdOmittedFromConstructOptionsWhenNotSet(): void
+    {
+        $clientWrapper = new ClientWrapper(new ClientOptions(
+            url: 'http://dummy',
+            token: 'token',
+            authType: AuthType::STORAGE_TOKEN,
+        ));
+
+        $constructOptions = $clientWrapper->getClientOptionsReadOnly()->getClientConstructOptions();
+        self::assertArrayNotHasKey('projectId', $constructOptions);
+        self::assertInstanceOf(Client::class, $clientWrapper->getBasicClient());
+    }
 }

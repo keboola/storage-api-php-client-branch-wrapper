@@ -30,6 +30,7 @@ class ClientOptions
         private ?bool $useBranchStorage = null,
         private ?bool $retryOnMaintenance = null,
         private ?AuthType $authType = null,
+        private ?int $projectId = null,
     ) {
         $this->setUrl($url); // call to validate URL
     }
@@ -43,7 +44,7 @@ class ClientOptions
             );
         }
 
-        return [
+        $options = [
             'url' => $this->getUrl(),
             'userAgent' => $this->getUserAgent(),
             'token' => $this->getToken(),
@@ -55,6 +56,14 @@ class ClientOptions
             'jobPollRetryDelay' => $this->getJobPollRetryDelay(),
             'authType' => $this->getAuthType()?->value,
         ];
+        if ($this->projectId !== null) {
+            // Forwarded to keboola/storage-api-client (DMD-3511): sent as X-KBC-ProjectId on every
+            // request when authType is bearer. Only added when set, so the construct options are
+            // identical to before when no projectId is configured; older storage-api-client
+            // versions without support simply ignore the key.
+            $options['projectId'] = $this->projectId;
+        }
+        return $options;
     }
 
     public function addValuesFrom(ClientOptions $clientOptions): void
@@ -73,6 +82,7 @@ class ClientOptions
         $this->backendConfiguration = $clientOptions->getBackendConfiguration() ?? $this->backendConfiguration;
         $this->useBranchStorage = $clientOptions->useBranchStorage() ?? $this->useBranchStorage;
         $this->authType = $clientOptions->getAuthType() ?? $this->authType;
+        $this->projectId = $clientOptions->getProjectId() ?? $this->projectId;
     }
 
     public function setUrl(?string $url): ClientOptions
@@ -237,6 +247,21 @@ class ClientOptions
     public function setAuthType(?AuthType $authType): ClientOptions
     {
         $this->authType = $authType;
+        return $this;
+    }
+
+    /**
+     * Optional project id forwarded to the Storage API client (DMD-3511): when set, a bearer
+     * client sends it as X-KBC-ProjectId on every request. Null (default) changes nothing.
+     */
+    public function getProjectId(): ?int
+    {
+        return $this->projectId;
+    }
+
+    public function setProjectId(?int $projectId): ClientOptions
+    {
+        $this->projectId = $projectId;
         return $this;
     }
 }
