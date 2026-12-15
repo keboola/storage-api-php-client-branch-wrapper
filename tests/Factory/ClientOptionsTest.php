@@ -256,4 +256,91 @@ class ClientOptionsTest extends TestCase
 
         self::assertNull($constructOptions['authType']);
     }
+
+    public function testProjectIdAccessors(): void
+    {
+        $clientOptions = new ClientOptions();
+        self::assertNull($clientOptions->getProjectId());
+
+        $clientOptions->setProjectId(123);
+        self::assertSame(123, $clientOptions->getProjectId());
+
+        $clientOptions->setProjectId(null);
+        self::assertNull($clientOptions->getProjectId());
+
+        $clientOptions = new ClientOptions(
+            url: 'http://dummy',
+            token: 'token',
+            authType: AuthType::BEARER,
+            projectId: 456,
+        );
+        self::assertSame(456, $clientOptions->getProjectId());
+    }
+
+    public function testGetClientConstructOptionsForwardsProjectIdWhenSet(): void
+    {
+        $clientOptions = new ClientOptions(
+            url: 'http://dummy',
+            token: 'token',
+            authType: AuthType::BEARER,
+            projectId: 123,
+        );
+
+        $constructOptions = $clientOptions->getClientConstructOptions();
+
+        self::assertSame(123, $constructOptions['projectId']);
+        self::assertSame(AuthType::BEARER->value, $constructOptions['authType']);
+    }
+
+    public function testGetClientConstructOptionsOmitsProjectIdWhenNull(): void
+    {
+        $clientOptions = new ClientOptions(
+            url: 'http://dummy',
+            token: 'token',
+            authType: AuthType::BEARER,
+        );
+
+        $constructOptions = $clientOptions->getClientConstructOptions();
+
+        self::assertArrayNotHasKey('projectId', $constructOptions);
+    }
+
+    public function testAddValuesFromMergesProjectId(): void
+    {
+        $clientOptions1 = new ClientOptions(projectId: 123);
+        $clientOptions2 = new ClientOptions();
+        $clientOptions1->addValuesFrom($clientOptions2);
+        self::assertSame(123, $clientOptions1->getProjectId());
+
+        $clientOptions1 = new ClientOptions();
+        $clientOptions2 = new ClientOptions(projectId: 456);
+        $clientOptions1->addValuesFrom($clientOptions2);
+        self::assertSame(456, $clientOptions1->getProjectId());
+    }
+
+    public function testSetProjectIdRejectsNonPositiveValues(): void
+    {
+        $clientOptions = new ClientOptions();
+
+        foreach ([0, -1] as $invalidProjectId) {
+            try {
+                $clientOptions->setProjectId($invalidProjectId);
+                self::fail('Expected InvalidArgumentException for projectId ' . $invalidProjectId);
+            } catch (InvalidArgumentException $e) {
+                self::assertSame('projectId must be a positive integer.', $e->getMessage());
+            }
+        }
+    }
+
+    public function testConstructorRejectsNonPositiveProjectId(): void
+    {
+        foreach ([0, -1] as $invalidProjectId) {
+            try {
+                new ClientOptions(projectId: $invalidProjectId);
+                self::fail('Expected InvalidArgumentException for projectId ' . $invalidProjectId);
+            } catch (InvalidArgumentException $e) {
+                self::assertSame('projectId must be a positive integer.', $e->getMessage());
+            }
+        }
+    }
 }
