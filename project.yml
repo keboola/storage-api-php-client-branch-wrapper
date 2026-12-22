@@ -1,0 +1,16 @@
+name: storage-api-php-client-branch-wrapper
+kind: php-lib
+release:
+  targets:
+    - mirror: {repo: keboola/storage-api-php-client-branch-wrapper}
+ignore: ["**/*.md"]
+ci:
+  workflow: template
+  environment:
+    keboola:
+      projects:
+        main: {stack: keboola.com}
+    variables:
+      KBC_STACKID: keboola.main.stack_id
+    manual: [TEST_STORAGE_API_TOKEN]
+test_lock: storage-api-php-client-branch-wrapper

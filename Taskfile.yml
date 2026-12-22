@@ -1,0 +1,30 @@
+version: '3'
+
+env:
+  COMPOSE_PROJECT_NAME: connection-platform-storage-api-branch-wrapper
+
+tasks:
+  build:
+    cmds:
+      - docker compose build dev
+  test:
+    cmds:
+      - task: build
+      - defer: docker compose down --volumes --remove-orphans
+      - |
+        if [ -z "${TEST_STORAGE_API_URL:-}" ] && [ -n "${KBC_STACKID:-}" ]; then export TEST_STORAGE_API_URL="https://${KBC_STACKID}"; fi
+        docker compose run --rm dev bash -c 'composer install --no-interaction --no-progress && composer tests && composer infection'
+  lint:
+    cmds:
+      - task: build
+      - defer: docker compose down --volumes --remove-orphans
+      - >-
+        docker compose run --rm dev bash -c 'composer install --no-interaction --no-progress
+        && composer validate --no-check-all --strict && composer phpcs && composer phpstan'
+  fix:
+    cmds:
+      - task: build
+      - defer: docker compose down --volumes --remove-orphans
+      - >-
+        docker compose run --rm dev bash -c 'composer install --no-interaction --no-progress
+        && { composer phpcbf; [ $? -le 1 ]; }'
