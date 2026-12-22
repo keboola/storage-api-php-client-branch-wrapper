@@ -1,7 +1,7 @@
 version: '3'
 
 env:
-  COMPOSE_PROJECT_NAME: connection-platform-storage-api-branch-wrapper
+  COMPOSE_PROJECT_NAME: storage-api-branch-wrapper
 
 tasks:
   build:
