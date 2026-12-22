@@ -64,6 +64,9 @@
         }
     },
     "extra": {
+        "branch-alias": {
+            "dev-main": "7.x-dev"
+        },
         "aws/aws-sdk-php": [
             "S3",
             "Kms",
