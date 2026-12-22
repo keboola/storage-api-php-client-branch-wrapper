@@ -10,4 +10,4 @@ PHP library: wrapper of the Storage API PHP client for default and development b
 
 ## Syncing from the old repository
 
-Only while the old repository is the source of truth. `composer.json` here has `extra.branch-alias`, which the old repository does not have, and `tools/sync/sync-from-repo.sh` refuses a folder that differs from the imported one. So: remove the `branch-alias` block and commit, run the sync, add the block again and commit, all in one PR.
+Only while the old repository is the source of truth. `composer.json` here has `extra.branch-alias`, which the old repository does not have, and `tools/sync/sync-from-repo.sh` refuses a folder that differs from the imported one. So: remove the `branch-alias` block and commit, run the sync, add the block again and commit, all in one PR. `composer.json` has CRLF line endings: keep them, or the file still differs after the block is gone and the sync refuses.
